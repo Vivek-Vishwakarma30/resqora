@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESQORA - Help an injured animal</title>
+<style>
+:root{--bg:#f3f7f6;--card:#fff;--ink:#12302c;--line:#c9dbd7;--help:#0b6e5f;--busy:#b3361b;--warn:#ffe08a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1f1d;--card:#182d2a;--ink:#e8f3f0;--line:#31504a;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:20px}
+h1{font-size:2rem;margin:0}
+.warn{background:var(--warn);color:#2b2100;padding:12px;border-radius:8px}
+button,.btn{display:block;box-sizing:border-box;width:100%;padding:16px;margin:10px 0;border:0;border-radius:12px;background:var(--help);color:#fff;font:600 1.05rem system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.busy{background:var(--busy)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
+label{display:block;margin:10px 0}
+img{max-width:100%;border-radius:8px}
+header{text-align:center}.logo{font-size:3rem}.tag{font-weight:600;margin-top:4px}
+button span{display:block;font-size:1.8rem}button small{display:block;font-weight:400}
+.pick{display:flex;gap:8px}.pick button{margin:0;padding:10px 0;font-size:1.8rem;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.pick button[aria-pressed="true"]{border-color:var(--help);border-width:4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">🐾</div><h1>RESQORA</h1>
+<p class="tag">One minute of yours can save a life.</p></header>
+<p><b>Which animal?</b></p>
+<div class="pick">
+<button data-a="dog" aria-pressed="true">🐕<small>Dog</small></button>
+<button data-a="cat" aria-pressed="false">🐈<small>Cat</small></button>
+<button data-a="cow" aria-pressed="false">🐄<small>Cow</small></button>
+<button data-a="bird" aria-pressed="false">🐦<small>Bird</small></button>
+</div>
+<p><small>Snake or wild animal? Do not touch. Keep away and call the forest helpline <a href="tel:1926">1926</a>.</small></p>
+<p class="warn">⚠️ <b>Your safety first:</b> <span id="safe">Do not touch a growling or scared dog.</span> If bitten or scratched, wash for 15 minutes with soap and water and see a doctor today.</p>
+
+<button id="helpBtn"><span>🤝</span>I can help<small>Check the animal and see what to do</small></button>
+<button id="busyBtn" class="busy"><span>📞</span>I'm busy<small>Alert an NGO quickly</small></button>
+
+<section id="help" hidden>
+  <label>📷 Photo of the animal (from a safe distance)<br><input type="file" accept="image/*" id="photo"></label>
+  <img id="preview" alt="Your photo of the animal" hidden>
+  <p><b>🔍 What do you see?</b></p>
+  <label><input type="checkbox" class="sign"> 🚗 Hit by a vehicle</label>
+  <label><input type="checkbox" class="sign"> 🩸 Heavy bleeding</label>
+  <label><input type="checkbox" class="sign"> 🦴 Cannot stand or walk</label>
+  <label><input type="checkbox" class="sign"> 😮‍💨 Trouble breathing or unconscious</label>
+  <label><input type="checkbox" class="sign"> ❓ I am not sure</label>
+  <button id="check">✅ Show what to do</button>
+  <div id="result" aria-live="polite"></div>
+</section>
+
+<section id="busy" hidden>
+  <p><b>📞 Call for help</b></p>
+  <!-- Call these numbers yourself before the demo. Remove any that do not work. -->
+  <a class="btn busy" href="tel:7662005409">🚑 Arham animal ambulance, Vasai</a>
+  <a class="btn busy" href="tel:9273910004">🏥 Karuna Trust, Virar (10am-6pm)</a>
+  <button id="share">📍 Share photo and location</button>
+  <label>📷 Add a photo (optional)<br><input type="file" accept="image/*" id="busyPhoto"></label>
+  <p id="status" aria-live="polite"></p>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let animal = 'dog';
+const info = {
+  dog: ['Do not touch a growling or scared dog.', ['Keep a safe distance.','Offer clean water nearby.','Rinse a small scratch with clean water only if the dog is calm.']],
+  cat: ['A scared cat can bite or scratch. Do not grab it.', ['Keep it quiet and away from dogs and traffic.','Offer clean water nearby.','Do not chase it.']],
+  cow: ['Do not go close. It can kick or charge. Watch the traffic.', ['Stay at a distance.','Do not try to move or lift it.','Inform an NGO even if the injury looks small.']],
+  bird: ['Avoid bare hands. Watch out for the beak and claws.', ['If safe, use a cloth to place it in a box with air holes.','Keep the box quiet and dark.','Do not force water or food.']]
+};
+document.querySelectorAll('.pick button').forEach(b => b.onclick = () => {
+  animal = b.dataset.a;
+  document.querySelectorAll('.pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('safe').textContent = info[animal][0];
+  $('result').innerHTML = '';
+});
+function show(name){ $('help').hidden = name!=='help'; $('busy').hidden = name!=='busy'; }
+$('helpBtn').onclick = () => show('help');
+$('busyBtn').onclick = () => show('busy');
+
+$('photo').onchange = e => {
+  const f = e.target.files[0];
+  if(f){ $('preview').src = URL.createObjectURL(f); $('preview').hidden = false; }
+};
+
+const search = {dog:'dog clinic', cat:'cat clinic', cow:'government veterinary hospital', bird:'bird hospital'};
+const vet = () => '<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/' + encodeURIComponent(search[animal] + ' near me') + '">🗺️ Find help for this ' + animal + '</a>';
+
+$('check').onclick = () => {
+  const serious = [...document.querySelectorAll('.sign')].some(c => c.checked);
+  $('result').innerHTML = serious
+    ? '<p><b>Get a vet or NGO now.</b> Do not give food or medicine. Do not move the animal unless it is in danger from traffic and you can do it safely.</p>' + vet()
+    : '<p><b>Looks minor, but keep watching.</b></p><ul>' + info[animal][1].map(t => '<li>' + t + '</li>').join('') + '<li>No human medicines or creams.</li><li>If it gets worse or you are unsure, see a vet.</li></ul>' + vet();
+};
+
+function getLocation(){
+  return new Promise(done => {
+    if(!navigator.geolocation) return done('');
+    navigator.geolocation.getCurrentPosition(
+      p => done('https://maps.google.com/?q=' + p.coords.latitude + ',' + p.coords.longitude),
+      () => done(''), {timeout:8000});
+  });
+}
+
+let place = null;
+$('busyBtn').addEventListener('click', () => getLocation().then(l => place = l));
+
+$('share').onclick = async () => {
+  if(place === null) place = await getLocation();
+  const text = 'Injured ' + animal + ' needs help. ' + (place ? 'Location: ' + place : '(Please type your location)');
+  const file = $('busyPhoto').files[0];
+  const data = {text};
+  if(file && navigator.canShare && navigator.canShare({files:[file]})) data.files = [file];
+  if(navigator.share){
+    try{ await navigator.share(data); }
+    catch(e){ if(e.name !== 'AbortError') $('status').textContent = 'Could not share. Please call an NGO.'; }
+  } else {
+    window.open('https://wa.me/?text=' + encodeURIComponent(text));
+  }
+};
+</script>
+</body>
+</html>
